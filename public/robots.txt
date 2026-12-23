@@ -10,9 +10,15 @@ Disallow: /admin
 # ChatGPT Search discovery
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /account
+Disallow: /profile
+Disallow: /admin
 
 # Claude crawler
 User-agent: ClaudeBot
 Allow: /
+Disallow: /account
+Disallow: /profile
+Disallow: /admin
 
 Sitemap: https://peacedskin.com/sitemap.xml

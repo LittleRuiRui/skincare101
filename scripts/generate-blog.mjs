@@ -43,9 +43,12 @@ for(const en of [false,true]){
  const body=`<main class="wide">${l.controls}<div class="intro"><div class="eyebrow">PEACEDSKIN JOURNAL</div>${t('少一点猜测，多一点适合自己。','Less guessing. More of what suits you.','h1')}${t('从新加坡的日常场景出发，讨论怎么买、怎么用，以及什么时候不该继续加产品。','Practical Singapore skincare: what to choose, how to use it and when to stop adding products.','p')}${t(`${articles.length} 篇完整指南，每篇附资料来源。可选择中文、英文或中英对照阅读。`,`${articles.length} complete guides with sources. Read in Chinese, English or both.`,'p')}</div><div class="grid">${cards}</div></main>`;
  await publish(route,shell(en,l,l.pick('护肤指南','Skincare Guides'),l.pick('新加坡日常护肤、产品选择与精简护肤指南，提供中英文阅读。','Practical skincare guides for Singapore: daily routines, product choices and simple care. Available in English and Chinese.'),route,body,{'@type':'CollectionPage',name:l.pick('Peacedskin 护肤指南','Peacedskin Skincare Guides'),url:origin+route,inLanguage:en?'en':'zh-CN'}));
 }
-for(const a of articles.filter(a=>a.modified))for(const en of [false,true]){
+for(const a of articles)for(const en of [false,true]){
  const loc=`<loc>${origin}${blogRoute(a.slug,en)}</loc>`;
- sitemap=sitemap.replace(loc,loc+`<lastmod>${a.modified}</lastmod>`);
+ sitemap=sitemap.replace(loc,loc+`<lastmod>${a.modified||a.date}</lastmod>`);
 }
 await fs.writeFile('dist/sitemap.xml',sitemap);
+const coverage=JSON.parse(await fs.readFile('dist/seo-product-coverage.json','utf8'));
+const llms=(await fs.readFile('public/llms.txt','utf8')).replaceAll('15 educational articles',articles.length+' educational articles').replaceAll('same 15 guides','same '+articles.length+' guides');
+await fs.writeFile('dist/llms.txt',llms+'\n## Current catalog snapshot\n- '+coverage.catalogCount+' public product records; '+(coverage.catalogCount-coverage.missingIngredients)+' have indexed ingredients.\n- '+coverage.ingredientTopics+' ingredient topics, each in English and Chinese.\n- English ingredient index: '+origin+'/ingredients/\n- Chinese ingredient index: '+origin+'/zh/ingredients/\n','utf8');
 console.log(`Generated ${articles.length} complete guides in Chinese and English, with paired reading.`);

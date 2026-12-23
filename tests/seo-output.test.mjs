@@ -55,3 +55,24 @@ test('directory links to all generated product pages and product links return to
     }
   }
 });
+
+test('ingredient index routes and product links are crawlable without fabricating rankings',async()=>{
+ const index=JSON.parse(await read('seo-ingredients.json'));
+ const sitemap=await read('sitemap.xml');
+ const coverage=JSON.parse(await read('seo-product-coverage.json'));
+ assert.equal(coverage.ingredientTopics,index.length);
+ for(const prefix of ['/ingredients/','/zh/ingredients/']){
+  const directory=await read(prefix+'index.html');
+  assert.ok(sitemap.includes('<loc>https://peacedskin.com'+prefix+'</loc>'));
+  for(const item of index){
+   const route=prefix+item.slug+'/';
+   assert.ok(directory.includes('href="'+route+'"'));
+   assert.ok(sitemap.includes('<loc>https://peacedskin.com'+route+'</loc>'));
+   assert.ok(item.productCount>=3);
+   const html=await read(route+'index.html');
+   assert.ok(html.includes('rel="canonical"'));
+  }
+ }
+ const llms=await read('llms.txt');
+ assert.ok(llms.includes(coverage.catalogCount+' public product records'));
+});
