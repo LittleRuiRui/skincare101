@@ -1,6 +1,7 @@
-import {productHtml,directoryHtml,normalize} from "./product-pages.mjs";
+import {productHtml,directoryHtml,normalize,validDate} from "./product-pages.mjs";
 import {productRoute,directoryRoute} from "./static-languages.mjs";
 import fs from "node:fs/promises";
+import {buildIngredientIndex,writeIngredientPages} from './ingredient-pages.mjs';
 import {selectAllProducts} from "./product-selection.mjs";
 import path from "node:path";
 
@@ -76,24 +77,42 @@ async function fetchDictionary(products) {
 }
 async function writePages(products) {
   const dictionary=await fetchDictionary(products);
+  const ingredientIndex=buildIngredientIndex(products);
   const urls=[SITE_URL+"/"];
+  const lastmods=new Map();
+  const groups=new Map();
+  for(const p of products){
+    if(!p.category||!p.ingredient_names?.filter(Boolean).length)continue;
+    const k=String(p.category).toLowerCase();
+    if(!groups.has(k))groups.set(k,[]);
+    groups.get(k).push(p);
+  }
+  const related=p=>(groups.get(String(p.category).toLowerCase())||[])
+    .filter(q=>q.id!==p.id&&(!p.market||p.market===q.market)).slice(0,4);
   for(const en of [false,true]){
     for(const product of products){
       const route=productRoute(product.__slug,en);
       const dir=path.join(OUT_DIR,route);
       await fs.mkdir(dir,{recursive:true});
-      await fs.writeFile(path.join(dir,"index.html"),productHtml(product,dictionary,en),"utf8");
-      if(product.ingredient_names?.filter(Boolean).length)urls.push(SITE_URL+route);
+      await fs.writeFile(path.join(dir,"index.html"),productHtml(product,dictionary,en,ingredientIndex,related(product)),"utf8");
+      if(product.ingredient_names?.filter(Boolean).length){
+        urls.push(SITE_URL+route);
+        // Never substitute the build date for a real formula modification.
+        const modified=validDate(product.formula_updated_at);
+        if(modified)lastmods.set(SITE_URL+route,modified);
+      }
     }
     const route=directoryRoute(en),dir=path.join(OUT_DIR,route);
     await fs.mkdir(dir,{recursive:true});
     await fs.writeFile(path.join(dir,"index.html"),directoryHtml(products,en),"utf8");
     urls.push(SITE_URL+route);
   }
-  await fs.writeFile(path.join(OUT_DIR,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url=>`<url><loc>${escapeHtml(url)}</loc></url>`).join("\n")}\n</urlset>\n`);
+  urls.push(...(await writeIngredientPages(OUT_DIR,ingredientIndex)).map(route=>SITE_URL+route));
+  await fs.writeFile(path.join(OUT_DIR,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url=>`<url><loc>${escapeHtml(url)}</loc>${lastmods.has(url)?`<lastmod>${lastmods.get(url)}</lastmod>`:""}</url>`).join("\n")}\n</urlset>\n`);
   const manifest=products.map(({id,brand,name,category,__slug,market,ingredient_names,ingredient_list_type,data_completeness})=>({id,brand,name,category,slug:__slug,market,ingredientCount:ingredient_names?.filter(Boolean).length||0,indexable:Boolean(ingredient_names?.filter(Boolean).length),listType:ingredient_list_type,completeness:data_completeness}));
   await fs.writeFile(path.join(OUT_DIR,"seo-products.json"),JSON.stringify(manifest),"utf8");
-  await fs.writeFile(path.join(OUT_DIR,"seo-product-coverage.json"),JSON.stringify({catalogCount:products.length,productCount:products.length,languagePages:products.length*2,brands:new Set(products.map(p=>p.brand)).size,missingIngredients:products.filter(p=>!p.ingredient_names?.filter(Boolean).length).length,partialLists:products.filter(p=>p.ingredient_list_type==="partial").length}),"utf8");
+  await fs.writeFile(path.join(OUT_DIR,"seo-product-coverage.json"),JSON.stringify({catalogCount:products.length,productCount:products.length,languagePages:products.length*2,brands:new Set(products.map(p=>p.brand)).size,missingIngredients:products.filter(p=>!p.ingredient_names?.filter(Boolean).length).length,partialLists:products.filter(p=>p.ingredient_list_type==="partial").length,ingredientTopics:ingredientIndex.size,ingredientLanguagePages:ingredientIndex.size*2}),"utf8");
+  await fs.writeFile(path.join(OUT_DIR,"seo-ingredients.json"),JSON.stringify([...ingredientIndex.values()].map(e=>({slug:e.slug,name:e.name,productCount:e.products.length}))),"utf8");
   // Compatibility for cached clients that still request the original manifest URL.
   await fs.writeFile(path.join(OUT_DIR,"seo-pilot-products.json"),JSON.stringify(manifest,null,2),"utf8");
 }
