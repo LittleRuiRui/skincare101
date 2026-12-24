@@ -21,6 +21,8 @@ test('all language pairs are self-canonical, reciprocally linked, and aligned fo
    assert.ok(html.includes(`hreflang="en" href="${origin}${en}"`));
    assert.ok(html.includes(`data-alternate="${i?zh:en}"`));
    assert.ok(html.includes('<html lang="'+(i?'en':'zh-CN')+'">'));
+   const footer=html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1]||'';
+   assert.ok(footer.includes(i?'Peaced Skin is operated by VERNAL HOUSE PTE. LTD.':'Peaced Skin 由 VERNAL HOUSE PTE. LTD. 运营。'), `Missing localized operator footer on ${i?en:zh}`);
    for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){
     const url=new URL(m[1].replaceAll('&amp;','&'),origin+(i?en:zh));
     if(url.origin!==origin||url.search)continue;
@@ -49,4 +51,13 @@ test('Chinese product pages use the stored dictionary, while keeping unmatched o
  assert.ok(html.includes('成分词典'));
  const app=await fs.readFile('src/AppShell.tsx','utf8');
  assert.equal((app.match(/matchesProductRouteId\(p.id,id\)/g)||[]).length,2,'Both initial and back/forward routing must resolve raw catalog IDs');
+});
+
+test('the app shell and standalone public play page disclose the operator',async()=>{
+ const app=await fs.readFile('src/AppShell.tsx','utf8');
+ const appFooter=app.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1]||'';
+ assert.ok(appFooter.includes('t("Peaced Skin 由 VERNAL HOUSE PTE. LTD. 运营。","Peaced Skin is operated by VERNAL HOUSE PTE. LTD.")'));
+ const game=await read('/play/niuma/');
+ const gameFooter=game.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1]||'';
+ assert.ok(gameFooter.includes('Peaced Skin 由 VERNAL HOUSE PTE. LTD. 运营。'));
 });
