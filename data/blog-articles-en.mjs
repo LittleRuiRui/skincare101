@@ -1,6 +1,7 @@
 // English translations retain the Chinese edition's section and paragraph order.
 // References and product identities are inherited, not independently invented.
 import {growthArticles,growthSources} from './growth-content.mjs';
+import {geoArticles,geoSources} from './geo-launch-articles.mjs';
 export const translations = [
 {
 title:'Choosing a moisturiser for Singapore’s humid weather',
@@ -149,3 +150,6 @@ export const sourceNotes={oily:'Gentle cleansing, moisturising and sun protectio
 translations.push(...growthArticles.map(a=>a.en));
 translations[7].sections.push({heading:'Turn formula clues into a practical decision',paragraphs:['The Singapore Cicalfate+ page lists mineral oil, glycerin and zinc oxide, among other ingredients. These help identify the formula, but zinc oxide in a cream does not replace a product with explicit sun-protection labelling. Tribioma, highlighted for B5+, is a branded blend name, not a single INCI to score against one ingredient in another formula.','For one dry patch, consider localised care. For tightness throughout an air-conditioned day, first review everyday moisturisation. When trying one product, record comfort, pilling with your existing sunscreen and any discomfort. These notes help decide whether to keep it; they do not establish which repairs faster.','This page contains no hands-on wear test or live price and stock comparison. Ingredient pages show catalog records. If your packaging differs or a list contains a branded blend name, check the source again; data-completeness percentages are not authoritative certification.']});
 Object.assign(sourceNotes,Object.fromEntries(Object.entries(growthSources).map(([k,v])=>[k,v.en])));
+
+translations.push(...geoArticles.map(a=>a.en));
+Object.assign(sourceNotes,Object.fromEntries(Object.entries(geoSources).map(([k,v])=>[k,v.en])));
