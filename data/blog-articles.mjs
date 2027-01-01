@@ -1,5 +1,6 @@
 // Original editorial text. Source links support the adjacent factual sections;
 import {growthArticles,growthSources} from './growth-content.mjs';
+import {geoArticles,geoSources} from './geo-launch-articles.mjs';
 // practical shopping frameworks are editorial guidance, not clinical protocols.
 export const art = {
   climate:{file:'singapore-climate.webp',alt:'手绘插画：女性在热带城市与室内环境之间安排日常护肤'},
@@ -187,3 +188,6 @@ export const articles=[
 
 articles.push(...growthArticles.map(a=>a.zh));
 articles.find(a=>a.slug==='cicaplast-b5-vs-cicalfate').sections.push({heading:'从成分线索回到实际选择',paragraphs:['Cicalfate+ 的新加坡官网列有矿油、甘油、氧化锌等；这些能帮助辨识配方，但氧化锌在面霜中出现不代表它可以替代有明确防晒标示的产品。B5+ 官网强调的 Tribioma 是品牌组合名称，不应把它当成单一 INCI 来与另一款某个成分一对一计分。','如果你只是某一小块皮肤干燥，先看局部护理需求；如果整天在空调房里紧绷，先检查日常保湿是否够用。选其中一款时，可以记录涂后舒适度、与现有防晒是否搓泥，以及是否出现不适。这个记录用来帮助你决定是否保留产品，不能证明哪款修复速度更快。','本页没有上脸实测，也没有价格或库存的实时比较。成分页展示的是已收录目录；如果包装不同或列表出现品牌混合物名称，请到来源页重新核对，不把资料完整度百分比当成权威认证。'],sources:['avene','lrp']});
+
+Object.assign(sources,geoSources);
+articles.push(...geoArticles.map(a=>a.zh));

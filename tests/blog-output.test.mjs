@@ -27,10 +27,10 @@ test('PDRN safety update is paired, dated and linked to the exact cream',async()
  }
 });
 
-test('fifteen complete, distinct articles with sources and related articles', () => {
-  assert.equal(articles.length,15);
-  assert.equal(new Set(articles.map(a=>a.slug)).size,15);
-  assert.equal(new Set(articles.map(a=>a.title)).size,15);
+test('nineteen complete, distinct articles with sources and related articles', () => {
+  assert.equal(articles.length,19);
+  assert.equal(new Set(articles.map(a=>a.slug)).size,19);
+  assert.equal(new Set(articles.map(a=>a.title)).size,19);
   for(const a of articles) {
     assert.match(a.slug,/^[a-z0-9-]+$/);
     assert.ok(a.sections.length>=4,a.slug);
@@ -74,10 +74,10 @@ test('published article HTML has metadata, source disclosure, working anchors an
   }
 });
 
-test('blog hub exposes all fifteen articles and no articles require JavaScript',async()=>{
+test('blog hub exposes all nineteen articles and no articles require JavaScript',async()=>{
   const html=await fs.readFile('dist/blog/index.html','utf8');
   for(const a of articles) assert.ok(html.includes(`/blog/${a.slug}/`));
-  assert.equal((html.match(/class="card"/g)||[]).length,15);
+  assert.equal((html.match(/class="card"/g)||[]).length,19);
   // Optional comparison loads progressively; the full guide remains static HTML.
   assert.match(html,/<script src="\/reading.js" defer><\/script>/);
   assert.ok(html.includes('data-pair='));

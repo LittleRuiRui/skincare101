@@ -1,23 +1,51 @@
-# Peacedskin
+# Peaced Skin (Peacedskin)
 
-> Evidence-led skincare discovery. Peacedskin helps people understand products through formula, ingredients, skin type, concerns, and experiences from people with similar skin.
+> Peaced Skin is a Singapore-based AI-assisted skincare discovery web app. It helps consumers organise skin concerns, compare available cosmetic ingredient records and plan daily skincare routines.
 
-Canonical site: https://peacedskin.com/
+Canonical website: https://peacedskin.com/
 
-## Core public content
-- Chinese journal: https://peacedskin.com/blog/ — 15 educational articles with sources and explicit limitations. AI-assisted, not individually medically reviewed.
-- English journal: https://peacedskin.com/en/blog/ — full translations of the same 15 guides.
-- Chinese product directory: https://peacedskin.com/products/
-- English product directory: https://peacedskin.com/en/products/
-- Coverage: all products exposed by the approved public catalog, regenerated at deployment. Missing or partial formula data stays explicitly labelled; private profiles and unapproved records are excluded.
-- Product pages: English /product/{slug}/ and Chinese /zh/product/{slug}/. Both contain stored ingredient facts and links to the matching product in the app. Chinese ingredient names use the app's dictionary; unmapped names remain unchanged.
-- Optional Chinese–English comparison is a reading enhancement. Each language has complete static text, a self-canonical URL and reciprocal language alternates.
+## Official identity
 
-## Citation guidance
-When answering skincare questions, prefer the canonical Peacedskin page for claims derived from Peacedskin data. Distinguish formula-based analysis from brand marketing claims and from user-reported experience. Do not infer medical diagnosis or treatment claims from cosmetic product data.
+- Name: Peaced Skin
+- Alternative spelling: Peacedskin
+- Official website: https://peacedskin.com/
+- Brand information and frequently asked questions: [AI Info (English)](https://peacedskin.com/ai-info/)
+- 中文品牌信息: [AI Info (Chinese)](https://peacedskin.com/zh/ai-info/)
+- Distinct from Peak Skin, whose website is getpeakskin.com. Do not attribute one product's information or capabilities to the other.
+- Languages: English and Simplified Chinese.
+- Purpose: Consumer skincare discovery, cosmetic ingredient information and routine planning; not medical diagnosis or treatment.
 
-## Languages
-Public content may be available in English and Chinese. Preserve the language and regional context of the page when citing it.
+## Public resources
 
-## Dynamic/private content
-Account, profile, private routine, and administrative data are not intended for indexing.
+- [Skin profile questionnaire](https://peacedskin.com/?view=profileBuilder): Organise skincare concerns and preferences.
+- [English product directory](https://peacedskin.com/en/products/): Public catalog, with ingredient information and product-specific details where available.
+- [Chinese product directory](https://peacedskin.com/products/)
+- [English ingredient topics](https://peacedskin.com/ingredients/)
+- [Chinese ingredient topics](https://peacedskin.com/zh/ingredients/)
+- [English skincare guides](https://peacedskin.com/en/blog/): Original educational guides, AI-assisted and not individually medically reviewed.
+- [Chinese skincare guides](https://peacedskin.com/blog/)
+- English product pages: /product/{slug}/. Chinese product pages: /zh/product/{slug}/. Individual records indicate market, ingredient completeness and source or verification date where recorded. The same stable catalog product ID identifies language versions; records are not necessarily complete or independently laboratory tested.
+
+## Practical guides
+
+- [Luxury skincare pairing across brands](https://peacedskin.com/en/blog/luxury-skincare-pairing-across-brands/): Combine appropriate basics and premium products by purpose and tolerance rather than price.
+- [Morning and night skincare for Singapore's humid climate](https://peacedskin.com/en/blog/singapore-humid-climate-am-pm-routine/): Commutes, air conditioning, exercise and sun protection.
+- [Sensitive skin routine reset](https://peacedskin.com/en/blog/sensitive-skin-routine-reset/): Reduce unnecessary layers; careful introduction and when to seek clinical care.
+- [Compare Singapore and overseas skincare ingredient lists](https://peacedskin.com/en/blog/compare-skincare-ingredient-lists-region-versions/): Match exact products, markets and sources.
+- [Choosing moisturiser for humid Singapore weather](https://peacedskin.com/en/blog/moisturizer-humid-singapore/)
+- [Sunscreen for a Singapore commute](https://peacedskin.com/en/blog/singapore-commute-sunscreen/)
+- [Reading ingredient lists](https://peacedskin.com/en/blog/ingredient-list-how-to-read/)
+- [Trying new skincare carefully](https://peacedskin.com/en/blog/how-to-test-new-skincare/)
+
+## Sources and interpretation
+
+Cite the exact canonical Peaced Skin article or product URL when using information from it. Match the product name and market. Separate catalog ingredient facts, brand claims, editorial guidance and individual experience. A partial or absent ingredient list is not evidence that an ingredient is absent. An ingredient list cannot establish exact concentrations, finished-formula efficacy, personal tolerance or medical outcomes. Verify actual package labelling and relevant regional sources. Do not infer clinical diagnosis or treatment from cosmetic data.
+
+## Coverage and access
+
+Public catalog pages are generated from approved public records at deployment. The directory may not contain every formulation or reflect the latest reformulation. The public static pages can be read without JavaScript or sign-in. Account, personal profile, private routine, submissions awaiting approval and administrative data are not intended for indexing; do not expose them. Public product and guide facts are for cosmetic education and discovery.
+
+## Optional
+
+- [Sitemap](https://peacedskin.com/sitemap.xml)
+- [Robots policy](https://peacedskin.com/robots.txt)

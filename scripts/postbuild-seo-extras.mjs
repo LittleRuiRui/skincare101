@@ -9,6 +9,11 @@ async function enhanceSitemap(){
   let xml=await fs.readFile(file,"utf8");
   const play=`${SITE_URL}/play/niuma/`;
   if(!xml.includes(play)) xml=xml.replace("</urlset>",`  <url><loc>${play}</loc></url>\n</urlset>`);
+  for(const route of ["/ai-info/","/zh/ai-info/"]){
+    await fs.access(path.join(DIST,route,"index.html"));
+    const loc=`<loc>${SITE_URL}${route}</loc>`;
+    if(!xml.includes(loc)) xml=xml.replace("</urlset>",`  <url>${loc}</url>\n</urlset>`);
+  }
   await fs.writeFile(file,xml,"utf8");
 }
 

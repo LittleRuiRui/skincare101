@@ -55,3 +55,54 @@ test('both language ingredient directories and pages are generated on disk',asyn
   }
  }finally{await fs.rm(dir,{recursive:true,force:true})}
 });
+
+test('AI identity pages, schema, navigation and llms manifest are consistent', async()=>{
+ const sitemap=await fs.readFile('dist/sitemap.xml','utf8');
+ const homepage=await fs.readFile('dist/index.html','utf8');
+ const llms=await fs.readFile('dist/llms.txt','utf8');
+ const read=route=>fs.readFile(path.join('dist',route,'index.html'),'utf8');
+ const schemaAll=html=>[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+ const org=schemaAll(homepage).find(x=>x['@type']==='Organization');
+ assert.equal(org['@id'],'https://peacedskin.com/#organization');
+ assert.equal(org.name,'Peaced Skin');
+ assert.equal(org.alternateName,'Peacedskin');
+ assert.equal(org.url,'https://peacedskin.com/');
+ const website=schemaAll(homepage).find(x=>x['@type']==='WebSite');
+ assert.equal(website.publisher['@id'],org['@id']);
+ const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');
+ for(const route of ['/ai-info/','/zh/ai-info/']){
+   const html=await read(route);
+   assert.ok(html.includes(`rel="canonical" href="https://peacedskin.com${route}"`));
+   assert.match(html,/rel="alternate" hreflang="en" href="https:\/\/peacedskin\.com\/ai-info\//);
+   assert.match(html,/rel="alternate" hreflang="zh-Hans" href="https:\/\/peacedskin\.com\/zh\/ai-info\//);
+   assert.match(html,/getpeakskin\.com/);
+   assert.ok(html.includes('peacedskin.com'));
+   assert.ok(!html.includes('noindex'));
+   assert.equal((html.match(/<h1\b/g)||[]).length,1);
+   const schemas=schemaAll(html);assert.deepEqual(schemas.find(x=>x['@type']==='Organization'),org);
+   const faq=schemas.find(x=>x['@type']==='FAQPage');
+   assert.equal(faq.mainEntity.length,7);
+   assert.equal(faq.publisher['@id'],org['@id']);
+   for(const entry of faq.mainEntity){
+     assert.ok(html.includes('<h3>'+escape(entry.name)+'</h3>'));
+     assert.ok(html.includes('<p>'+escape(entry.acceptedAnswer.text)+'</p>'));
+   }
+   assert.ok(sitemap.includes(`<loc>https://peacedskin.com${route}</loc>`));
+   assert.ok(homepage.includes(`href="${route}"`));
+   assert.ok(llms.includes('https://peacedskin.com'+route));
+   for(const [,href] of html.matchAll(/href="(\/[^"]*)"/g)){
+     const url=new URL(href,'https://peacedskin.com');
+     if(url.search)continue;
+     await fs.access(path.join('dist',url.pathname,url.pathname.endsWith('/')?'index.html':''));
+   }
+ }
+ for(const slug of ['luxury-skincare-pairing-across-brands','singapore-humid-climate-am-pm-routine','sensitive-skin-routine-reset','compare-skincare-ingredient-lists-region-versions']){
+   for(const prefix of ['/blog/','/en/blog/']){
+    const route=prefix+slug+'/';const html=await read(route);
+    assert.ok(sitemap.includes(`<loc>https://peacedskin.com${route}</loc>`));
+    assert.ok(html.includes('href="'+(prefix==='/blog/'?'/zh/ai-info/':'/ai-info/')+'"'));
+    assert.equal(schemaAll(html)[0].publisher['@id'],org['@id']);
+   }
+   assert.ok(llms.includes('https://peacedskin.com/en/blog/'+slug+'/'));
+ }
+});
